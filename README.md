@@ -1,59 +1,102 @@
-# CitizenSafetyWeb
+# Citizen Safety: Responder Dashboard
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.1.
+The web dashboard for **Citizen Safety**, used by emergency services and administrators to review, validate and act on the incidents, emergencies and alerts that citizens report through the mobile app.
 
-## Development server
+**Live demo:** [citizen-safety.netlify.app](https://citizen-safety.netlify.app/auth/login)
 
-To start a local development server, run:
+The project was developed as my MSc Cyber Security dissertation, *A Software for Citizen Safety*, at Nottingham Trent University (2025), supervised by Dr Richard Otuka. It was designed with security and privacy built in from the start.
 
-```bash
-ng serve
+## The Citizen Safety platform
+
+| Repository | Role |
+|---|---|
+| [citizen-safety_mobile_app](https://github.com/Ridwan-Ahmad-Alli/citizen-safety_mobile_app) | React Native app used by citizens to report incidents and emergencies |
+| [citizen-safety_backend](https://github.com/Ridwan-Ahmad-Alli/citizen-safety_backend) | FastAPI and PostgreSQL REST API that stores reports and enforces access control |
+| **citizen-safety_admin_web** (this repository) | Angular dashboard used by emergency services and administrators |
+
+## Features
+
+- **Secure sign-in:** login, forgot-password and reset-password pages. Every dashboard page is protected by a route guard, and an HTTP interceptor adds the user's token to each API request.
+- **Overview:** counts of pending incidents, dispatched alerts, and validated and rejected reports, with a list of the most recent pending incidents.
+- **Incidents:** list and detail views, with actions to validate or reject a report and record the reason.
+- **Emergencies:** list and detail views for urgent reports, with validate, action-taken and reject actions.
+- **Alerts:** list and detail views, with status changes such as resolved and cool-down.
+- **Live map:** a Google Map showing the locations of incidents, alerts and emergencies.
+- **Real-time notifications:** new reports appear as they arrive, through a WebSocket connection to the backend.
+
+## Tech stack
+
+- [Angular](https://angular.dev) 19 with standalone components
+- Tailwind CSS 4 and Font Awesome
+- `@angular/google-maps`
+- RxJS
+- Hosted on Netlify
+
+## Project structure
+
+```
+src/app/auth, login, forgot-password, reset-password   Sign-in pages
+src/app/main                     Layout shell with navigation
+src/app/dashboard                Overview page
+src/app/incident-list, incident-detail
+src/app/emergency-list, emergency-detail
+src/app/alerts-list, alerts-detail
+src/app/map-view                 Live map
+src/app/services                 API services (auth, incidents, emergencies, alerts, map, notifications)
+src/app/guards/auth.guard.ts     Blocks dashboard pages for signed-out users
+src/app/interceptors/            Adds the auth token to requests
+src/app/shared                   Modals used across pages
+src/environments/                API address per environment
+netlify.toml                     Single-page app routing on Netlify
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Getting started
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+You will need Node.js 18 or later and the Angular CLI.
 
 ```bash
-ng generate component component-name
+git clone https://github.com/Ridwan-Ahmad-Alli/citizen-safety_admin_web.git
+cd citizen-safety_admin_web
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open `http://localhost:4200`.
+
+### Pointing the dashboard at a backend
+
+The API address is set in `src/environments/environment.ts` (production) and `src/environments/environment.development.ts` (local development):
+
+```ts
+apiUrl: 'https://citizen-safety-backend.onrender.com/api/',
+```
+
+To use a backend running on your own computer, change it to `http://localhost:8000/api/`.
+
+### Google Maps key
+
+The map loads the Google Maps JavaScript API from `src/index.html`. Use your own key, restricted in Google Cloud Console to your site's address.
+
+### Production build
 
 ```bash
-ng generate --help
+npm run build
 ```
 
-## Building
+The output is written to `dist/`. On Netlify, `netlify.toml` sends every route to `index.html` so that page links and refreshes work.
 
-To build the project run:
+## Security and privacy
 
-```bash
-ng build
-```
+- Dashboard pages cannot be opened without signing in.
+- The backend checks each user's role, so only emergency services and administrators can validate, reject or act on reports.
+- All traffic to the hosted backend uses HTTPS.
+- The design follows the principles of the Nigeria Data Protection Act 2023, showing responders only the data they need to act on a report.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Testing
 
-## Running unit tests
+The system passed all 29 of its functional test cases during the dissertation evaluation. In user acceptance testing with 18 participants, all rated it reliable and 17 (94%) said it served its purpose.
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Author
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Ridwan-Ahmad Opeyemi Alli**, MSc Cyber Security, Nottingham Trent University
+GitHub: [@Ridwan-Ahmad-Alli](https://github.com/Ridwan-Ahmad-Alli)
